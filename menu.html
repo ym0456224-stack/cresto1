@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cresto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    /* لمسات خاصة بصفحة المنيو في النسخة المربوطة بالسحابة */
+    .menu-hero-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .dish-card.unavailable {
+      opacity: 0.65;
+    }
+
+    .empty-menu-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-gold);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <!-- شريط التنقل العلوي الثابت -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-name">Cresto</span>
+        <span class="brand-sub">FINE DINING &amp; CAFE</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="menu.html" class="active">المنيو</a></li>
+        <li><a href="reservations.html">حجز طاولة</a></li>
+        <li><a href="about.html">عن المكان</a></li>
+        <li><a href="contact.html">تواصل معنا</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-gold cart-trigger" onclick="openCartDrawer()">
+          <span>السلة</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </button>
+        <a href="reservations.html" class="btn btn-outline nav-reserve-btn">احجز طاولة</a>
+        <button type="button" class="menu-toggle" id="mobileMenuToggle" aria-label="فتح القائمة">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. بانر صفحة المنيو -->
+    <section class="page-banner">
+      <div class="container">
+        <div class="menu-hero-note">✦ قائمة طعام وقهوة مختصة محدثة لحظياً</div>
+        <h1 class="section-title">المنيو التفاعلي</h1>
+        <p class="section-desc">
+          اختر القسم المناسب، ابحث عن الصنف أو المشروب، وأضفه إلى السلة لإرسال طلبك جاهزاً عبر واتساب.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. الفلترة والبحث وشبكة الأصناف -->
+    <section class="section">
+      <div class="container">
+        <div class="menu-toolbar">
+          <div class="category-tabs" id="menuCategoryTabs">
+            <button type="button" class="tab-btn active" data-category="الكل">الكل</button>
+            <button type="button" class="tab-btn" data-category="المقبلات">المقبلات</button>
+            <button type="button" class="tab-btn" data-category="الأطباق الرئيسية">الأطباق الرئيسية</button>
+            <button type="button" class="tab-btn" data-category="القهوة والمشروبات">القهوة والمشروبات</button>
+            <button type="button" class="tab-btn" data-category="الحلويات">الحلويات</button>
+          </div>
+
+          <div class="search-sort">
+            <input
+              type="search"
+              id="menuSearchInput"
+              class="input-dark"
+              placeholder="ابحث عن صنف أو مشروب..."
+              aria-label="بحث في المنيو"
+            />
+            <select id="menuSortSelect" class="input-dark" aria-label="ترتيب الأصناف">
+              <option value="default">الترتيب الافتراضي</option>
+              <option value="price-asc">السعر: من الأقل للأعلى</option>
+              <option value="price-desc">السعر: من الأعلى للأقل</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3" id="menuGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand-name" style="margin-bottom: 8px;">Cresto</div>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          مطعم وكافيه فاخر يجمع بين الأطباق المميزة والقهوة المختصة وتجربة طلب سهلة عبر واتساب.
+        </p>
+      </div>
+
+      <div>
+        <h4 style="color: var(--gold); margin-bottom: 12px;">صفحات الموقع</h4>
+        <ul class="footer-list">
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="menu.html">المنيو التفاعلي</a></li>
+          <li><a href="reservations.html">حجز الطاولات</a></li>
+          <li><a href="about.html">عن المكان</a></li>
+          <li><a href="contact.html">الفروع والتواصل</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="color: var(--gold); margin-bottom: 12px;">ساعات العمل والتواصل</h4>
+        <ul class="footer-list">
+          <li>يومياً: 9:00 صباحاً – 1:00 بعد منتصف الليل</li>
+          <li>الفرع الرئيسي: شارع التحرير، وسط البلد</li>
+          <li>الحجز والطلبات المباشرة متاحة عبر واتساب</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+         جميع الحقوق محفوظة © 2026 Cresto — مطعم وكافيه فاخر
+    </div>
+  </footer>
+
+  <!-- سلة الطلبات الجانبية -->
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="سلة الطلبات">
+    <div class="cart-header">
+      <h3>سلة الطلبات</h3>
+      <button type="button" class="qty-btn" id="cartCloseBtn" style="font-size: 1.2rem;" aria-label="إغلاق السلة">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItemsContainer"></div>
+
+    <form class="cart-footer" id="cartCheckoutForm">
+      <div style="display: flex; justify-content: space-between; font-weight: 800;">
+        <span>الإجمالي:</span>
+        <span style="color: var(--gold);" id="cartTotalPrice">0 ج.م</span>
+      </div>
+      <select class="cart-field" id="cartOrderType" aria-label="نوع الطلب">
+        <option value="توصيل للمنزل">توصيل للمنزل</option>
+        <option value="استلام من الفرع">استلام من الفرع</option>
+        <option value="تناول داخل المطعم">تناول داخل المطعم</option>
+      </select>
+      <input
+        type="text"
+        class="cart-field"
+        id="cartCustomerNote"
+        placeholder="العنوان أو ملاحظاتك (مثال: بدون صوص حار)"
+      />
+      <button type="submit" class="btn btn-gold">إرسال الطلب عبر واتساب</button>
+    </form>
+  </aside>
+
+  <script src="../js/cart.js"></script>
+  <script src="../js/main.js"></script>
+  <script type="module">
+    import { subscribeToMenu, FALLBACK_IMAGE } from "../shared/menu-service.js";
+
+    const state = {
+      items: [],
+      category: "الكل",
+      search: "",
+      sort: "default",
+    };
+
+    const grid = document.getElementById("menuGrid");
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      let list = state.items.filter((item) => {
+        const matchCat = state.category === "الكل" || item.category === state.category;
+        const matchSearch =
+          !q ||
+          String(item.name || "").toLowerCase().includes(q) ||
+          String(item.description || "").toLowerCase().includes(q) ||
+          String(item.category || "").toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      if (state.sort === "price-asc") {
+        list = [...list].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+      } else if (state.sort === "price-desc") {
+        list = [...list].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      }
+
+      return list;
+    }
+
+    function renderGrid() {
+      if (!grid) return;
+      const items = getFilteredItems();
+      grid.innerHTML = "";
+
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-menu-state";
+        empty.textContent = "لا توجد أصناف مطابقة للبحث أو القسم المحدد حالياً.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item) => {
+        const isAvailable = item.available !== false;
+        const card = document.createElement("article");
+        card.className = isAvailable ? "dish-card" : "dish-card unavailable";
+
+        const img = document.createElement("img");
+        img.className = "dish-img";
+        img.src = item.image || FALLBACK_IMAGE;
+        img.alt = item.name || "صنف من المنيو";
+        img.loading = "lazy";
+        img.addEventListener("error", () => {
+          if (img.src !== FALLBACK_IMAGE) img.src = FALLBACK_IMAGE;
+        });
+
+        const body = document.createElement("div");
+        body.className = "dish-body";
+
+        const top = document.createElement("div");
+        top.className = "dish-top";
+
+        const titleWrap = document.createElement("div");
+        const tag = document.createElement("span");
+        tag.className = "section-tag";
+        tag.style.marginBottom = "4px";
+        tag.textContent = item.category || "منوع";
+
+        const title = document.createElement("h3");
+        title.textContent = item.name;
+
+        titleWrap.appendChild(tag);
+        titleWrap.appendChild(title);
+
+        const price = document.createElement("span");
+        price.className = "dish-price";
+        price.textContent = `${Number(item.price) || 0} ج.م`;
+
+        top.appendChild(titleWrap);
+        top.appendChild(price);
+
+        const desc = document.createElement("p");
+        desc.className = "dish-desc";
+        desc.textContent = item.description || "";
+
+        const footer = document.createElement("div");
+        footer.className = "dish-footer";
+
+        const status = document.createElement("span");
+        status.style.fontSize = "0.84rem";
+        status.style.fontWeight = "700";
+        status.style.color = isAvailable ? "var(--success)" : "var(--danger)";
+        status.textContent = isAvailable ? "متوفر للطلب" : "غير متوفر حالياً";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-gold";
+        btn.style.padding = "8px 14px";
+        btn.style.fontSize = "0.86rem";
+        btn.textContent = isAvailable ? "أضف للسلة" : "غير متاح";
+        btn.disabled = !isAvailable;
+
+        if (isAvailable) {
+          btn.addEventListener("click", () => {
+            if (typeof addToCart === "function") {
+              addToCart({
+                id: item.id,
+                name: item.name,
+                price: Number(item.price) || 0,
+              });
+            }
+          });
+        }
+
+        footer.appendChild(status);
+        footer.appendChild(btn);
+
+        body.appendChild(top);
+        body.appendChild(desc);
+        body.appendChild(footer);
+
+        card.appendChild(img);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll("#menuCategoryTabs .tab-btn").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#menuCategoryTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        tab.classList.add("active");
+        state.category = tab.dataset.category || "الكل";
+        renderGrid();
+      });
+    });
+
+    document.getElementById("menuSearchInput")?.addEventListener("input", (e) => {
+      state.search = e.target.value || "";
+      renderGrid();
+    });
+
+    document.getElementById("menuSortSelect")?.addEventListener("change", (e) => {
+      state.sort = e.target.value || "default";
+      renderGrid();
+    });
+
+    subscribeToMenu((items) => {
+      state.items = Array.isArray(items) ? items : [];
+      renderGrid();
+    });
+  </script>
+</body>
+</html>

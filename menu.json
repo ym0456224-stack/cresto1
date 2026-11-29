@@ -1,0 +1,137 @@
+[
+  {
+    "id": 1,
+    "name": "ريب آي ستيك بصوص الفلفل الذهبي",
+    "category": "الأطباق الرئيسية",
+    "price": 420,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
+    "description": "شريحة ستيك مشوية بعناية مع بطاطس محمصة بالأعشاب وصوص ذهبي غني."
+  },
+  {
+    "id": 2,
+    "name": "برجر لحم أنجوس بالكمأة",
+    "category": "الأطباق الرئيسية",
+    "price": 265,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80",
+    "description": "برجر لحم مشوي مع جبنة شيدر معتقة، صوص الكمأة، وخبز بريوش محمص."
+  },
+  {
+    "id": 3,
+    "name": "ميكس جريل نوار الذهبية",
+    "category": "الأطباق الرئيسية",
+    "price": 390,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80",
+    "description": "تشكيلة مشويات فاخرة على الفحم تقدم مع أرز مبهر وخبز ساخن وصلصات متنوعة."
+  },
+  {
+    "id": 4,
+    "name": "باستا ألفريدو بالدجاج والبارميزان",
+    "category": "الأطباق الرئيسية",
+    "price": 230,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80",
+    "description": "مكرونة فيتوتشيني بصوص كريمي غني مع قطع دجاج متبلة وجبنة بارميزان."
+  },
+  {
+    "id": 5,
+    "name": "صدر دجاج مشوي بصوص الليمون والأعشاب",
+    "category": "الأطباق الرئيسية",
+    "price": 245,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=900&q=80",
+    "description": "شرائح دجاج مشوية طرية مع خضار سوتيه وبطاطس مهروسة بالزبدة."
+  },
+  {
+    "id": 6,
+    "name": "مقبلات مشكلة للضيوف",
+    "category": "المقبلات",
+    "price": 145,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1541014741259-de529411b96a?auto=format&fit=crop&w=900&q=80",
+    "description": "تشكيلة مقبلات ساخنة وباردة مثالية للمشاركة قبل الطبق الرئيسي."
+  },
+  {
+    "id": 7,
+    "name": "أصابع موتزاريلا مقرمشة بالمارينارا",
+    "category": "المقبلات",
+    "price": 115,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1548340748-6d2b7d7da280?auto=format&fit=crop&w=900&q=80",
+    "description": "أصابع جبنة مقرمشة من الخارج وذائبة من الداخل تقدم مع صوص الطماطم المتبل."
+  },
+  {
+    "id": 8,
+    "name": "بطاطس ويدجز بالجبنة والهالبينو",
+    "category": "المقبلات",
+    "price": 110,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=80",
+    "description": "بطاطس مقطعة سميكة ومتبلة مع صوص الجبنة الدافئ وشرائح فلفل خفيفة."
+  },
+  {
+    "id": 9,
+    "name": "سبانيش لاتيه فاخر",
+    "category": "القهوة والمشروبات",
+    "price": 95,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80",
+    "description": "إسبريسو مختص مع حليب متوازن ورغوة ناعمة مناسب للصباح والمساء."
+  },
+  {
+    "id": 10,
+    "name": "آيس موكا شوكولاتة داكنة",
+    "category": "القهوة والمشروبات",
+    "price": 105,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=80",
+    "description": "قهوة باردة منعشة ممزوجة بالشوكولاتة الداكنة والثلج."
+  },
+  {
+    "id": 11,
+    "name": "كابتشينو إيطالي بالكراميل",
+    "category": "القهوة والمشروبات",
+    "price": 85,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=900&q=80",
+    "description": "جرعة إسبريسو غنية مع حليب مبخر كثيف ولمسة كراميل متوازنة."
+  },
+  {
+    "id": 12,
+    "name": "موهيتو ليمون ونعناع طازج",
+    "category": "القهوة والمشروبات",
+    "price": 75,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=80",
+    "description": "مشروب مثلج منعش بالليمون الطازج وأوراق النعناع والصودا الفوارة."
+  },
+  {
+    "id": 13,
+    "name": "تشيز كيك كراميل مملح",
+    "category": "الحلويات",
+    "price": 130,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=80",
+    "description": "قوام كريمي ناعم يعلوه صوص الكراميل المملح ورقائق البندق المحمص."
+  },
+  {
+    "id": 14,
+    "name": "مولتن كيك شوكولاتة مع آيس كريم فانيليا",
+    "category": "الحلويات",
+    "price": 140,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=900&q=80",
+    "description": "كيك شوكولاتة دافئ بقلب سائل يقدم مع بولة آيس كريم فانيليا باردة."
+  },
+  {
+    "id": 15,
+    "name": "تيراميسو كلاسيكي بالقهوة",
+    "category": "الحلويات",
+    "price": 125,
+    "available": true,
+    "image": "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=900&q=80",
+    "description": "طبقات بسكويت مغموس بالقهوة مع كريمة ماسكاربوني ناعمة ورشة كاكاو."
+  }
+]

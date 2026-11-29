@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cresto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    /* لمسات خاصة بصفحة حجز الطاولات */
+    .res-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 22px;
+      margin-bottom: 44px;
+    }
+
+    .zone-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+    }
+
+    .zone-card:hover,
+    .zone-card.selected-zone {
+      border-color: var(--gold);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .zone-img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+    }
+
+    .zone-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .zone-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--gold);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .reservation-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .info-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .policy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .policy-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .policy-list li::before {
+      content: "✦";
+      color: var(--gold);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .booking-summary-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--border-gold);
+      display: none;
+    }
+
+    .booking-summary-box.active {
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .reservation-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- شريط التنقل العلوي الثابت -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-name">Cresto</span>
+        <span class="brand-sub">FINE DINING &amp; CAFE</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="menu.html">المنيو</a></li>
+        <li><a href="reservations.html" class="active">حجز طاولة</a></li>
+        <li><a href="about.html">عن المكان</a></li>
+        <li><a href="contact.html">تواصل معنا</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-gold cart-trigger" onclick="openCartDrawer()">
+          <span>السلة</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </button>
+        <a href="menu.html" class="btn btn-outline nav-reserve-btn">تصفح المنيو</a>
+        <button type="button" class="menu-toggle" id="mobileMenuToggle" aria-label="فتح القائمة">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- بانر الصفحة -->
+    <section class="page-banner">
+      <div class="container">
+        <div class="res-badge">✦ حجز فوري عبر واتساب</div>
+        <h1 class="section-title">احجز جلستك في نوار الذهبية</h1>
+        <p class="section-desc">
+          اختر نوع الجلسة المناسبة لك، حدد التاريخ والوقت وعدد الأفراد، وأرسل تفاصيل الحجز مباشرة إلى واتساب للتأكيد الفوري.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- 1. أنواع الجلسات -->
+        <div class="section-header" style="margin-bottom: 28px;">
+          <span class="section-tag">اختر أجواءك</span>
+          <h2 class="section-title" style="font-size: clamp(1.45rem, 2.6vw, 2rem);">أنواع الجلسات والطاولات</h2>
+        </div>
+
+        <div class="zones-grid">
+          <article class="zone-card" data-zone-card="صالة المطعم الرئيسية">
+            <img
+              class="zone-img"
+              src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1000&q=80"
+              alt="صالة المطعم الرئيسية"
+              loading="lazy"
+            />
+            <div class="zone-body">
+              <div class="zone-meta">
+                <span>الصالة الرئيسية</span>
+                <span>2 – 8 أفراد</span>
+              </div>
+              <h3>صالة المطعم الرئيسية</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; flex: 1;">
+                إضاءة دافئة وتنسيق أنيق مناسب للغداء والعشاء العائلي أو الجلسات الهادئة.
+              </p>
+              <button type="button" class="btn btn-outline" data-select-zone="صالة المطعم الرئيسية">
+                اختيار هذه الجلسة
+              </button>
+            </div>
+          </article>
+
+          <article class="zone-card" data-zone-card="التراس الخارجي">
+            <img
+              class="zone-img"
+              src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80"
+              alt="التراس الخارجي"
+              loading="lazy"
+            />
+            <div class="zone-body">
+              <div class="zone-meta">
+                <span>التراس الخارجي</span>
+                <span>2 – 6 أفراد</span>
+              </div>
+              <h3>التراس الخارجي</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; flex: 1;">
+                مثالي لسهرات القهوة المختصة والمشروبات الباردة والحلويات في الهواء الطلق.
+              </p>
+              <button type="button" class="btn btn-outline" data-select-zone="التراس الخارجي">
+                اختيار هذه الجلسة
+              </button>
+            </div>
+          </article>
+
+          <article class="zone-card" data-zone-card="جلسة VIP">
+            <img
+              class="zone-img"
+              src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1000&q=80"
+              alt="جلسة VIP"
+              loading="lazy"
+            />
+            <div class="zone-body">
+              <div class="zone-meta">
+                <span>جلسات VIP والخاصة</span>
+                <span>حتى 16 فرداً</span>
+              </div>
+              <h3>جلسة VIP</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; flex: 1;">
+                خصوصية أكبر وخدمة مخصصة لأعياد الميلاد، الاجتماعات، والمناسبات المميزة.
+              </p>
+              <button type="button" class="btn btn-outline" data-select-zone="جلسة VIP">
+                اختيار هذه الجلسة
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- 2. نموذج الحجز + قواعد الحجز -->
+        <div class="reservation-layout">
+          <div class="card">
+            <span class="section-tag">بيانات الحجز</span>
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;">نموذج حجز طاولة</h2>
+            <p style="color: var(--text-secondary); font-size: 0.92rem;">
+              املأ البيانات التالية ليتم تجهيز رسالتك وفتح واتساب مباشرة.
+            </p>
+
+            <form id="reservationForm" class="form-grid">
+              <div class="form-group">
+                <label for="resName">الاسم الكامل</label>
+                <input
+                  type="text"
+                  id="resName"
+                  class="input-dark"
+                  placeholder="مثال: يوسف محسن"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="resPhone">رقم الهاتف</label>
+                <input
+                  type="tel"
+                  id="resPhone"
+                  class="input-dark"
+                  placeholder="01xxxxxxxxx"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="resDate">التاريخ</label>
+                <input type="date" id="resDate" class="input-dark" required />
+              </div>
+
+              <div class="form-group">
+                <label for="resTime">الوقت</label>
+                <input type="time" id="resTime" class="input-dark" required />
+              </div>
+
+              <div class="form-group">
+                <label for="resGuests">عدد الأفراد</label>
+                <input
+                  type="number"
+                  id="resGuests"
+                  class="input-dark"
+                  min="1"
+                  max="30"
+                  value="2"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="resZone">نوع الجلسة</label>
+                <select id="resZone" class="input-dark">
+                  <option value="صالة المطعم الرئيسية">صالة المطعم الرئيسية</option>
+                  <option value="التراس الخارجي">التراس الخارجي</option>
+                  <option value="جلسة VIP">جلسة VIP</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="resNotes">ملاحظات خاصة (اختياري)</label>
+                <textarea
+                  id="resNotes"
+                  rows="3"
+                  class="input-dark"
+                  placeholder="مثال: مناسبة عيد ميلاد، طاولة قريبة من النافذة، أو كرسي أطفال"
+                ></textarea>
+              </div>
+
+              <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px;">
+                <button type="submit" class="btn btn-gold">إرسال طلب الحجز عبر واتساب</button>
+                <a href="menu.html" class="btn btn-outline">الطلب المسبق من المنيو</a>
+              </div>
+            </form>
+
+            <div class="booking-summary-box" id="bookingSummaryBox">
+              <strong style="color: var(--gold); display: block; margin-bottom: 6px;">
+                ✓ تم تجهيز تفاصيل حجزك لواتساب:
+              </strong>
+              <p id="bookingSummaryText" style="color: var(--text-secondary); font-size: 0.92rem;"></p>
+            </div>
+          </div>
+
+          <aside class="info-box">
+            <div>
+              <span class="section-tag">معلومات مهمة</span>
+              <h3 style="font-size: 1.25rem; font-weight: 800; margin-top: 4px;">قواعد وساعات الحجز</h3>
+            </div>
+
+            <ul class="policy-list">
+              <li>مواعيد العمل يومياً من 9:00 صباحاً حتى 1:00 بعد منتصف الليل.</li>
+              <li>يُفضل الحجز المسبق قبل الموعد بوقت كافٍ خلال عطلة نهاية الأسبوع والسهرات.</li>
+              <li>يتم الاحتفاظ بالطاولة لمدة 15 دقيقة بعد الموعد المحدد ما لم يتم التنسيق مسبقاً.</li>
+              <li>لحجوزات المجموعات الكبيرة أو المناسبات الخاصة، اكتب عدد الأفراد والملاحظات بوضوح.</li>
+            </ul>
+
+            <div style="padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 6px;">تحتاج مساعدة سريعة؟</div>
+              <a href="contact.html" class="btn btn-outline" style="width: 100%;">عرض الفروع ومواعيد التواصل</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand-name" style="margin-bottom: 8px;">Cresto</div>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          مطعم وكافيه فاخر يجمع بين الأطباق المميزة والقهوة المختصة وتجربة طلب سهلة عبر واتساب.
+        </p>
+      </div>
+
+      <div>
+        <h4 style="color: var(--gold); margin-bottom: 12px;">صفحات الموقع</h4>
+        <ul class="footer-list">
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="menu.html">المنيو التفاعلي</a></li>
+          <li><a href="reservations.html">حجز الطاولات</a></li>
+          <li><a href="about.html">عن المكان</a></li>
+          <li><a href="contact.html">الفروع والتواصل</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="color: var(--gold); margin-bottom: 12px;">ساعات العمل والتواصل</h4>
+        <ul class="footer-list">
+          <li>يومياً: 9:00 صباحاً – 1:00 بعد منتصف الليل</li>
+          <li>الفرع الرئيسي: شارع التحرير، وسط البلد</li>
+          <li>الحجز والطلبات المباشرة متاحة عبر واتساب</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+         جميع الحقوق محفوظة © 2026 Cresto — مطعم وكافيه فاخر
+    </div>
+  </footer>
+
+  <!-- سلة الطلبات الجانبية -->
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="سلة الطلبات">
+    <div class="cart-header">
+      <h3>سلة الطلبات</h3>
+      <button type="button" class="qty-btn" id="cartCloseBtn" style="font-size: 1.2rem;" aria-label="إغلاق السلة">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItemsContainer"></div>
+
+    <form class="cart-footer" id="cartCheckoutForm">
+      <div style="display: flex; justify-content: space-between; font-weight: 800;">
+        <span>الإجمالي:</span>
+        <span style="color: var(--gold);" id="cartTotalPrice">0 ج.م</span>
+      </div>
+      <select class="cart-field" id="cartOrderType" aria-label="نوع الطلب">
+        <option value="توصيل للمنزل">توصيل للمنزل</option>
+        <option value="استلام من الفرع">استلام من الفرع</option>
+        <option value="تناول داخل المطعم">تناول داخل المطعم</option>
+      </select>
+      <input
+        type="text"
+        class="cart-field"
+        id="cartCustomerNote"
+        placeholder="العنوان أو ملاحظاتك"
+      />
+      <button type="submit" class="btn btn-gold">إرسال الطلب عبر واتساب</button>
+    </form>
+  </aside>
+
+  <script src="../js/cart.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function selectZone(zoneName) {
+      const selectEl = document.getElementById("resZone");
+      if (selectEl) {
+        selectEl.value = zoneName;
+      }
+
+      document.querySelectorAll("[data-zone-card]").forEach((card) => {
+        card.classList.toggle("selected-zone", card.dataset.zoneCard === zoneName);
+      });
+
+      document.getElementById("reservationForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("[data-select-zone]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectZone(btn.dataset.selectZone);
+        });
+      });
+
+      const dateInput = document.getElementById("resDate");
+      const todayStr = new Date().toISOString().split("T")[0];
+      if (dateInput) {
+        dateInput.min = todayStr;
+        if (!dateInput.value) {
+          dateInput.value = todayStr;
+        }
+      }
+
+      const form = document.getElementById("reservationForm");
+      form?.addEventListener("submit", (e) => {
+        const name = document.getElementById("resName")?.value.trim() || "";
+        const phone = document.getElementById("resPhone")?.value.trim() || "";
+        const date = document.getElementById("resDate")?.value || "";
+        const time = document.getElementById("resTime")?.value || "";
+        const guests = document.getElementById("resGuests")?.value || "";
+        const zone = document.getElementById("resZone")?.value || "";
+        const notes = document.getElementById("resNotes")?.value.trim() || "";
+
+        if (date && date < todayStr) {
+          e.preventDefault();
+          alert("اختر تاريخاً يبدأ من اليوم فصاعداً.");
+          return;
+        }
+
+        const box = document.getElementById("bookingSummaryBox");
+        const text = document.getElementById("bookingSummaryText");
+        if (box && text) {
+          const notePart = notes ? ` | ملاحظات: ${notes}` : "";
+          text.textContent = `الاسم: ${name} | الهاتف: ${phone} | الجلسة: ${zone} | التاريخ: ${date} | الوقت: ${time} | عدد الأفراد: ${guests}${notePart}.`;
+          box.classList.add("active");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

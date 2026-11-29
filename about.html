@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cresto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    /* لمسات خاصة بصفحة عن المكان ومعرض الصور */
+    .about-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 34px;
+      align-items: center;
+    }
+
+    .story-frame {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .story-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11, 11, 12, 0.42), transparent 55%);
+      pointer-events: none;
+    }
+
+    .story-frame img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-gold);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 2rem;
+      color: var(--gold);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-card span {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .team-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-surface);
+      padding: 0;
+      display: block;
+      width: 100%;
+      text-align: right;
+    }
+
+    .gallery-item:hover {
+      border-color: var(--gold);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-modal.open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 820px;
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .lightbox-content img {
+      width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      margin-inline: auto;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      .story-frame img {
+        height: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- شريط التنقل العلوي الثابت -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-name">Cresto</span>
+        <span class="brand-sub">FINE DINING & CAFE</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="menu.html">المنيو</a></li>
+        <li><a href="reservations.html">حجز طاولة</a></li>
+        <li><a href="about.html" class="active">عن المكان</a></li>
+        <li><a href="contact.html">تواصل معنا</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-gold cart-trigger" onclick="openCartDrawer()">
+          <span>السلة</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </button>
+        <a href="reservations.html" class="btn btn-outline nav-reserve-btn">احجز طاولة</a>
+        <button type="button" class="menu-toggle" id="mobileMenuToggle" aria-label="فتح القائمة">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- بانر الصفحة -->
+    <section class="page-banner">
+      <div class="container">
+        <div class="about-badge">✦ هويتنا وقصتنا</div>
+        <h1 class="section-title">عن Cresto</h1>
+        <p class="section-desc">
+          وجهة تجمع بين إتقان الأطباق المشوية والغربية، وحرفية القهوة المختصة، في أجواء سوداء وذهبية هادئة.
+        </p>
+      </div>
+    </section>
+
+    <!-- 1. قصة المكان -->
+    <section class="section">
+      <div class="container story-grid">
+        <div class="story-frame">
+          <img
+            src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=80"
+            alt="تصميم وقصة مطعم وكافيه نوار الذهبية"
+            loading="lazy"
+          />
+        </div>
+
+        <div>
+          <span class="section-tag">بدايتنا</span>
+          <h2 class="section-title" style="text-align: right;">فكرة بسيطة: ضيافة متكاملة بلا تعقيد</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 14px;">
+            تأسس «نوار الذهبية» ليقدم تجربة متوازنة تجمع بين مطعم يعتني بجودة الطهي والتقديم، وكافيه يمنحك كوب قهوة مختصة أو تحلية فاخرة في أي وقت من اليوم.
+          </p>
+          <p style="color: var(--text-secondary); margin-bottom: 22px;">
+            حرصنا أيضاً على أن تكون تجربة الطلب أونلاين وحجز الطاولات سريعة وواضحة للعميل، مع تحديث لحظي للمنيو والأسعار.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+            <a href="menu.html" class="btn btn-gold">استكشف المنيو</a>
+            <a href="reservations.html" class="btn btn-outline">احجز طاولة</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. أرقام تعبر عن التجربة -->
+    <section class="section" style="background: var(--bg-surface); border-block: 1px solid var(--border-subtle);">
+      <div class="container stats-strip">
+        <div class="stat-card">
+          <strong>+65</strong>
+          <span>طبق ومشروب وحلوى</span>
+        </div>
+        <div class="stat-card">
+          <strong>16 ساعة</strong>
+          <span>خدمة يومية متواصلة</span>
+        </div>
+        <div class="stat-card">
+          <strong>3</strong>
+          <span>أنواع جلسات متنوعة</span>
+        </div>
+        <div class="stat-card">
+          <strong>4.9 ★</strong>
+          <span>متوسط رضا الضيوف</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. فريق المطبخ والباريستا -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">صناع التجربة</span>
+          <h2 class="section-title">فريق الطهي والقهوة</h2>
+          <p class="section-desc">شغف بالتفاصيل من اختيار المكونات وحتى لحظة التقديم.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <img
+              class="team-img"
+              src="https://images.unsplash.com/photo-1577219491135-ce391730fb4c?auto=format&fit=crop&w=900&q=80"
+              alt="الشيف طارق منصور"
+              loading="lazy"
+            />
+            <span class="section-tag">المطبخ الرئيسي</span>
+            <h3 style="margin-bottom: 6px;">الشيف طارق منصور</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              متخصص في الأطباق المشوية، الستيك، والمقبلات الساخنة مع عناية دقيقة بدرجات التسوية والصوصات.
+            </p>
+          </div>
+
+          <div class="card">
+            <img
+              class="team-img"
+              src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80"
+              alt="كريم أشرف"
+              loading="lazy"
+            />
+            <span class="section-tag">ركن القهوة المختصة</span>
+            <h3 style="margin-bottom: 6px;">كريم أشرف</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              مسؤول عن تحميص ومعايرة وصفات الإسبريسو، اللاتيه، والمشروبات الباردة والساخنة.
+            </p>
+          </div>
+
+          <div class="card">
+            <img
+              class="team-img"
+              src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=80"
+              alt="نادية حسن"
+              loading="lazy"
+            />
+            <span class="section-tag">الحلويات والمخبوزات</span>
+            <h3 style="margin-bottom: 6px;">نادية حسن</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              ابتكار وصفات التشيز كيك، الشوكولاتة، والحلويات المرافقة للقهوة بأسلوب متوازن.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. معرض الصور مع Lightbox -->
+    <section class="section" style="background: var(--bg-surface); border-top: 1px solid var(--border-subtle);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">لقطات من المكان</span>
+          <h2 class="section-title">معرض الصور</h2>
+          <p class="section-desc">اضغط على أي صورة لعرضها بحجم مكبّر.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <button
+            type="button"
+            class="gallery-item"
+            data-lightbox-src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=85"
+            data-lightbox-caption="أجواء الصالة المسائية"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"
+              alt="أجواء الصالة المسائية"
+              loading="lazy"
+            />
+          </button>
+
+          <button
+            type="button"
+            class="gallery-item"
+            data-lightbox-src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=85"
+            data-lightbox-caption="ريب آي ستيك مشوي"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80"
+              alt="ريب آي ستيك مشوي"
+              loading="lazy"
+            />
+          </button>
+
+          <button
+            type="button"
+            class="gallery-item"
+            data-lightbox-src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1400&q=85"
+            data-lightbox-caption="تحضير القهوة المختصة"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80"
+              alt="تحضير القهوة المختصة"
+              loading="lazy"
+            />
+          </button>
+
+          <button
+            type="button"
+            class="gallery-item"
+            data-lightbox-src="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=1400&q=85"
+            data-lightbox-caption="تشيز كيك كراميل مملح"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=80"
+              alt="تشيز كيك كراميل مملح"
+              loading="lazy"
+            />
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand-name" style="margin-bottom: 8px;">Cresto</div>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          مطعم وكافيه فاخر يجمع بين الأطباق المميزة والقهوة المختصة وتجربة طلب سهلة عبر واتساب.
+        </p>
+      </div>
+
+      <div>
+        <h4 style="color: var(--gold); margin-bottom: 12px;">صفحات الموقع</h4>
+        <ul class="footer-list">
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="menu.html">المنيو التفاعلي</a></li>
+          <li><a href="reservations.html">حجز الطاولات</a></li>
+          <li><a href="about.html">عن المكان</a></li>
+          <li><a href="contact.html">الفروع والتواصل</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="color: var(--gold); margin-bottom: 12px;">ساعات العمل والتواصل</h4>
+        <ul class="footer-list">
+          <li>يومياً: 9:00 صباحاً – 1:00 بعد منتصف الليل</li>
+          <li>الفرع الرئيسي: شارع التحرير، وسط البلد</li>
+          <li>الحجز والطلبات المباشرة متاحة عبر واتساب</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+         جميع الحقوق محفوظة © 2026 Cresto — مطعم وكافيه فاخر
+    </div>
+  </footer>
+
+  <!-- نافذة عرض الصور المكبرة Lightbox -->
+  <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="عرض الصورة">
+    <div class="lightbox-content">
+      <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="إغلاق">✕</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption" style="color: var(--gold); font-weight: 700; margin-top: 10px;"></p>
+    </div>
+  </div>
+
+  <!-- سلة الطلبات الجانبية -->
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="سلة الطلبات">
+    <div class="cart-header">
+      <h3>سلة الطلبات</h3>
+      <button type="button" class="qty-btn" id="cartCloseBtn" style="font-size: 1.2rem;" aria-label="إغلاق السلة">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItemsContainer"></div>
+
+    <form class="cart-footer" id="cartCheckoutForm">
+      <div style="display: flex; justify-content: space-between; font-weight: 800;">
+        <span>الإجمالي:</span>
+        <span style="color: var(--gold);" id="cartTotalPrice">0 ج.م</span>
+      </div>
+      <select class="cart-field" id="cartOrderType" aria-label="نوع الطلب">
+        <option value="توصيل للمنزل">توصيل للمنزل</option>
+        <option value="استلام من الفرع">استلام من الفرع</option>
+        <option value="تناول داخل المطعم">تناول داخل المطعم</option>
+      </select>
+      <input
+        type="text"
+        class="cart-field"
+        id="cartCustomerNote"
+        placeholder="العنوان أو ملاحظاتك"
+      />
+      <button type="submit" class="btn btn-gold">إرسال الطلب عبر واتساب</button>
+    </form>
+  </aside>
+
+  <script src="../js/cart.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    function openLightbox(src, caption) {
+      const modal = document.getElementById("lightboxModal");
+      const img = document.getElementById("lightboxImg");
+      const cap = document.getElementById("lightboxCaption");
+      if (!modal || !img) return;
+      img.src = src;
+      img.alt = caption || "";
+      if (cap) cap.textContent = caption || "";
+      modal.classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxModal")?.classList.remove("open");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("[data-lightbox-src]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openLightbox(btn.dataset.lightboxSrc, btn.dataset.lightboxCaption);
+        });
+      });
+
+      document.getElementById("lightboxCloseBtn")?.addEventListener("click", closeLightbox);
+
+      const modal = document.getElementById("lightboxModal");
+      modal?.addEventListener("click", (e) => {
+        if (e.target === modal) closeLightbox();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeLightbox();
+      });
+    });
+  </script>
+</body>
+</html>

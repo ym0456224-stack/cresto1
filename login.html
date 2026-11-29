@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cresto admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at top, rgba(212, 175, 55, 0.14), transparent 55%),
+        var(--bg-primary);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 32px 26px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .login-brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .login-status {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--danger);
+      min-height: 22px;
+    }
+
+    .login-hint {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrapper">
+    <section class="login-card">
+      <div class="login-brand">
+        <span class="section-tag">منصة الإدارة المستقلة</span>
+        <div class="brand-name" style="font-size: 1.6rem;">Cresto</div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">
+          تسجيل دخول لإدارة المنيو والأسعار ومزامنتها مع موقع العملاء
+        </p>
+      </div>
+
+      <form id="adminLoginForm" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="form-group">
+          <label for="adminEmail">البريد الإلكتروني للأدمن</label>
+          <input
+            type="email"
+            id="adminEmail"
+            class="input-dark"
+            placeholder="admin@nowar-gold.com"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="adminPassword">كلمة المرور أو رمز الدخول</label>
+          <input
+            type="password"
+            id="adminPassword"
+            class="input-dark"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-gold" id="loginSubmitBtn" style="width: 100%; margin-top: 6px;">
+          دخول إلى لوحة الإدارة
+        </button>
+
+        <div class="login-status" id="loginStatusMsg" role="alert"></div>
+      </form>
+
+      <div class="login-hint" id="modeHintBox"></div>
+
+      <div style="margin-top: 18px; text-align: center;">
+        <a href="../customer/index.html" class="btn btn-outline" style="font-size: 0.85rem; padding: 8px 16px;">
+          العودة إلى موقع العملاء
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { auth, isFirebaseConfigured } from "../shared/firebase-config.js";
+
+    const LOCAL_SESSION_KEY = "nowar_gold_local_admin_session_v1";
+    const LOCAL_PASSCODE = "admin123";
+
+    const form = document.getElementById("adminLoginForm");
+    const statusEl = document.getElementById("loginStatusMsg");
+    const hintBox = document.getElementById("modeHintBox");
+    const submitBtn = document.getElementById("loginSubmitBtn");
+
+    if (isFirebaseConfigured && auth) {
+      hintBox.textContent = "الوضع السحابي مفعّل: استخدم البريد وكلمة المرور المسجلين في Firebase Authentication.";
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          window.location.href = "dashboard.html";
+        }
+      });
+    } else {
+      hintBox.innerHTML =
+        "وضع التجربة المحلية نشط حالياً (قبل ضبط Firebase): أدخل أي بريد وكلمة المرور الافتراضية <strong>admin123</strong> للدخول.";
+      if (sessionStorage.getItem(LOCAL_SESSION_KEY) === "true") {
+        window.location.href = "dashboard.html";
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.textContent = "";
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري التحقق...";
+
+      try {
+        if (isFirebaseConfigured && auth) {
+          await signInWithEmailAndPassword(auth, email, password);
+          window.location.href = "dashboard.html";
+        } else {
+          if (password === LOCAL_PASSCODE) {
+            sessionStorage.setItem(LOCAL_SESSION_KEY, "true");
+            window.location.href = "dashboard.html";
+          } else {
+            statusEl.textContent = "كلمة المرور المحلية غير صحيحة. استخدم: admin123";
+          }
+        }
+      } catch (err) {
+        statusEl.textContent = "تعذر تسجيل الدخول. تأكد من صحة البريد وكلمة المرور.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "دخول إلى لوحة الإدارة";
+      }
+    });
+  </script>
+</body>
+</html>

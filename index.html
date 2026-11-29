@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cresto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    /* لمسات خاصة بصفحة الرئيسية في النسخة المربوطة بالسحابة */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.1);
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      margin-top: 34px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 1.55rem;
+      color: var(--gold);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .hero-stat span {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .card-num {
+      display: inline-block;
+      font-family: var(--font-display);
+      color: var(--gold);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .dish-card.unavailable {
+      opacity: 0.65;
+    }
+
+    .split-showcase {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 36px;
+      align-items: center;
+    }
+
+    .showcase-media {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .showcase-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11, 11, 12, 0.45), transparent 55%);
+      pointer-events: none;
+    }
+
+    .showcase-media img {
+      width: 100%;
+      height: 410px;
+      object-fit: cover;
+    }
+
+    .feature-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-block: 20px 26px;
+    }
+
+    .feature-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    .feature-bullets li::before {
+      content: "✦";
+      color: var(--gold);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .testimonial-stars {
+      color: var(--gold);
+      font-size: 1rem;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    .testimonial-quote {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .testimonial-author {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(20, 20, 23, 0.96)),
+        var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 42px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: var(--shadow-gold);
+    }
+
+    @media (max-width: 600px) {
+      .hero-stats {
+        gap: 20px;
+      }
+
+      .showcase-media img {
+        height: 290px;
+      }
+
+      .cta-banner {
+        padding: 28px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- شريط التنقل العلوي الثابت -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-name">Cresto</span>
+        <span class="brand-sub">FINE DINING & CAFE</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active">الرئيسية</a></li>
+        <li><a href="menu.html">المنيو</a></li>
+        <li><a href="reservations.html">حجز طاولة</a></li>
+        <li><a href="about.html">عن المكان</a></li>
+        <li><a href="contact.html">تواصل معنا</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-gold cart-trigger" onclick="openCartDrawer()">
+          <span>السلة</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </button>
+        <a href="reservations.html" class="btn btn-outline nav-reserve-btn">احجز طاولة</a>
+        <button type="button" class="menu-toggle" id="mobileMenuToggle" aria-label="فتح القائمة">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. البانر الرئيسي -->
+    <section class="hero">
+      <div class="container hero-content">
+        <div class="hero-badge">✦ تجربة مطعم وكافيه فاخر</div>
+        <h1 class="hero-title">حيث تلتقي <span>فخامة الأطباق</span> بدفء القهوة المختصة</h1>
+        <p class="hero-text">
+          استمتع بقائمة مختارة بعناية من الأطباق المشوية الفاخرة، المقبلات المبتكرة، المشروبات الساخنة والباردة، والحلويات الشرقية والغربية، مع طلب فوري عبر واتساب وحجز طاولات في ثوانٍ.
+        </p>
+        <div class="hero-actions">
+          <a href="menu.html" class="btn btn-gold">استكشف المنيو الآن</a>
+          <a href="reservations.html" class="btn btn-outline">حجز جلسة أو طاولة</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>+65</strong>
+            <span>صنف طعام وقهوة</span>
+          </div>
+          <div class="hero-stat">
+            <strong>4.9 ★</strong>
+            <span>تقييم ضيوفنا</span>
+          </div>
+          <div class="hero-stat">
+            <strong>يومياً</strong>
+            <span>9:00 ص – 1:00 ص</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. أبرز المزايا -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">معايير الضيافة</span>
+          <h2 class="section-title">لماذا يختارنا عشاق الذوق الرفيع؟</h2>
+          <p class="section-desc">
+            تجربة متكاملة تجمع بين جودة التحضير، الأجواء الهادئة، وسهولة الطلب أو الحجز أونلاين من الموبايل والكمبيوتر.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <span class="card-num">01 / المطبخ</span>
+            <h3 style="margin-bottom: 8px;">مكونات طازجة يومياً</h3>
+            <p style="color: var(--text-secondary); font-size: 0.93rem;">
+              نختار اللحوم والتوابل والمكونات الطازجة يومياً لتقديم أطباق ثابتة في الجودة والنكهة.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-num">02 / القهوة</span>
+            <h3 style="margin-bottom: 8px;">محمصة وباريستا مختص</h3>
+            <p style="color: var(--text-secondary); font-size: 0.93rem;">
+              تحضير دقيق للإسبريسو، اللاتيه، والمشروبات الباردة والساخنة تناسب جلسات العمل والسهرات.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-num">03 / الطلب السريع</span>
+            <h3 style="margin-bottom: 8px;">سلة طلبات ذكية</h3>
+            <p style="color: var(--text-secondary); font-size: 0.93rem;">
+              أضف أصنافك، عدّل الكميات، واحفظ سلتك تلقائياً لإرسال الطلب كاملاً عبر واتساب بضغطة واحدة.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-num">04 / الأجواء</span>
+            <h3 style="margin-bottom: 8px;">جلسات داخلية وتراس VIP</h3>
+            <p style="color: var(--text-secondary); font-size: 0.93rem;">
+              مساحات مريحة للأفراد والعائلات والمناسبات الخاصة مع إمكانية حجز الموعد مسبقاً.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. مختارات من المنيو (متصلة بالقاعدة السحابية) -->
+    <section class="section" style="background: var(--bg-surface); border-block: 1px solid var(--border-subtle);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">الأكثر طلباً</span>
+          <h2 class="section-title">مختارات مميزة من المنيو</h2>
+          <p class="section-desc">
+            الأسعار وحالة التوفر محدّثة لحظياً من المنيو، ويمكنك إضافة أي صنف للسلة مباشرة.
+          </p>
+        </div>
+
+        <div class="grid-3" id="featuredMenuGrid"></div>
+
+        <div style="text-align: center; margin-top: 32px;">
+          <a href="menu.html" class="btn btn-outline">عرض المنيو الكامل</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. تجربة المطعم والكافيه -->
+    <section class="section">
+      <div class="container split-showcase">
+        <div class="showcase-media">
+          <img
+            src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=80"
+            alt="أجواء المطعم والكافيه الفاخرة"
+            loading="lazy"
+          />
+        </div>
+
+        <div>
+          <span class="section-tag">تجربة متكاملة</span>
+          <h2 class="section-title" style="text-align: right;">من فطور الصباح الهادئ إلى عشاء السهرات</h2>
+          <p class="section-desc" style="text-align: right;">
+            جمعنا في «نوار الذهبية» بين مطعم يقدم أطباقاً مشبعة ومبتكرة، وكافيه يهتم بأدق تفاصيل القهوة والحلويات، لتجد المكان المناسب في أي وقت من اليوم.
+          </p>
+
+          <ul class="feature-bullets">
+            <li>قائمة متنوعة تشمل المقبلات، الأطباق الرئيسية، المشروبات المختصة، والحلويات</li>
+            <li>إرسال الطلبات والحجوزات مباشرة إلى واتساب بتفاصيل واضحة وسريعة</li>
+            <li>تحديث فوري للأصناف والأسعار من لوحة الإدارة ليظهر للعملاء مباشرة</li>
+          </ul>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+            <a href="about.html" class="btn btn-gold">تعرف على قصتنا</a>
+            <a href="contact.html" class="btn btn-outline">الفروع ومواعيد العمل</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. آراء العملاء -->
+    <section class="section" style="background: var(--bg-surface); border-block: 1px solid var(--border-subtle);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">آراء الضيوف</span>
+          <h2 class="section-title">ماذا يقول عملاؤنا؟</h2>
+          <p class="section-desc">انطباعات حقيقية تعكس اهتمامنا بالتفاصيل وجودة الخدمة.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-quote">
+              “الستيك كان مستوياً بدقة جداً والسبانيش لاتيه ممتاز، والطلب من المنيو على واتساب كان سريع وواضح.”
+            </p>
+            <div class="testimonial-author">
+              <strong>كريم محمود</strong>
+              <span style="color: var(--text-muted);">زائر دائم</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-quote">
+              “المكان هادئ وشيك جداً في المساء، وحجزنا طاولة بسهولة قبل ما نوصل. تجربة تستحق التكرار.”
+            </p>
+            <div class="testimonial-author">
+              <strong>سارة عبد الله</strong>
+              <span style="color: var(--text-muted);">جلسة مسائية</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-quote">
+              “التشيز كيك بالكراميل المملح والقهوة المختصة عاملين توازن رائع، والمنيو سهل التصفح على الموبايل.”
+            </p>
+            <div class="testimonial-author">
+              <strong>أحمد طارق</strong>
+              <span style="color: var(--text-muted);">طلب توصيل</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. دعوة سريعة للحجز -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <span class="section-tag">جاهزون لاستقبالكم</span>
+            <h2 style="font-size: clamp(1.5rem, 2.8vw, 2.1rem); font-weight: 800; margin-bottom: 6px;">
+              تخطط لعشاء خاص أو جلسة قهوة مع أصدقائك؟
+            </h2>
+            <p style="color: var(--text-secondary);">
+              احجز طاولتك الآن وحدد الوقت وعدد الأفراد ليتم تجهيز جلستك قبل وصولك.
+            </p>
+          </div>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="reservations.html" class="btn btn-gold">احجز طاولتك الآن</a>
+            <a href="menu.html" class="btn btn-outline">تصفح المنيو</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand-name" style="margin-bottom: 8px;">Cresto</div>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          مطعم وكافيه فاخر يجمع بين الأطباق المميزة والقهوة المختصة وتجربة طلب سهلة عبر واتساب.
+        </p>
+      </div>
+
+      <div>
+        <h4 style="color: var(--gold); margin-bottom: 12px;">صفحات الموقع</h4>
+        <ul class="footer-list">
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="menu.html">المنيو التفاعلي</a></li>
+          <li><a href="reservations.html">حجز الطاولات</a></li>
+          <li><a href="about.html">عن المكان</a></li>
+          <li><a href="contact.html">الفروع والتواصل</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 style="color: var(--gold); margin-bottom: 12px;">ساعات العمل والتواصل</h4>
+        <ul class="footer-list">
+          <li>يومياً: 9:00 صباحاً – 1:00 بعد منتصف الليل</li>
+          <li>الفرع الرئيسي: شارع التحرير، وسط البلد</li>
+          <li>الحجز والطلبات المباشرة متاحة عبر واتساب</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      جميع الحقوق محفوظة © 2026 Cresto — مطعم وكافيه فاخر
+  </footer>
+
+  <!-- سلة الطلبات الجانبية -->
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="سلة الطلبات">
+    <div class="cart-header">
+      <h3>سلة الطلبات</h3>
+      <button type="button" class="qty-btn" id="cartCloseBtn" style="font-size: 1.2rem;" aria-label="إغلاق السلة">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItemsContainer"></div>
+
+    <form class="cart-footer" id="cartCheckoutForm">
+      <div style="display: flex; justify-content: space-between; font-weight: 800;">
+        <span>الإجمالي:</span>
+        <span style="color: var(--gold);" id="cartTotalPrice">0 ج.م</span>
+      </div>
+      <select class="cart-field" id="cartOrderType" aria-label="نوع الطلب">
+        <option value="توصيل للمنزل">توصيل للمنزل</option>
+        <option value="استلام من الفرع">استلام من الفرع</option>
+        <option value="تناول داخل المطعم">تناول داخل المطعم</option>
+      </select>
+      <input
+        type="text"
+        class="cart-field"
+        id="cartCustomerNote"
+        placeholder="العنوان أو ملاحظاتك (مثال: بدون صوص حار)"
+      />
+      <button type="submit" class="btn btn-gold">إرسال الطلب عبر واتساب</button>
+    </form>
+  </aside>
+
+  <script src="../js/cart.js"></script>
+  <script src="../js/main.js"></script>
+  <script type="module">
+    import { subscribeToMenu, FALLBACK_IMAGE } from "../shared/menu-service.js";
+
+    const featuredGrid = document.getElementById("featuredMenuGrid");
+
+    function renderFeatured(items) {
+      if (!featuredGrid) return;
+      const topThree = Array.isArray(items) ? items.slice(0, 3) : [];
+      featuredGrid.innerHTML = "";
+
+      topThree.forEach((item) => {
+        const isAvailable = item.available !== false;
+        const card = document.createElement("article");
+        card.className = isAvailable ? "dish-card" : "dish-card unavailable";
+
+        const img = document.createElement("img");
+        img.className = "dish-img";
+        img.src = item.image || FALLBACK_IMAGE;
+        img.alt = item.name || "صنف من المنيو";
+        img.loading = "lazy";
+
+        const body = document.createElement("div");
+        body.className = "dish-body";
+
+        const top = document.createElement("div");
+        top.className = "dish-top";
+
+        const titleWrap = document.createElement("div");
+        const tag = document.createElement("span");
+        tag.className = "section-tag";
+        tag.style.marginBottom = "4px";
+        tag.textContent = item.category || "مختاراتنا";
+
+        const title = document.createElement("h3");
+        title.textContent = item.name;
+
+        titleWrap.appendChild(tag);
+        titleWrap.appendChild(title);
+
+        const price = document.createElement("span");
+        price.className = "dish-price";
+        price.textContent = `${Number(item.price) || 0} ج.م`;
+
+        top.appendChild(titleWrap);
+        top.appendChild(price);
+
+        const desc = document.createElement("p");
+        desc.className = "dish-desc";
+        desc.textContent = item.description || "";
+
+        const footer = document.createElement("div");
+        footer.className = "dish-footer";
+
+        const status = document.createElement("span");
+        status.style.fontSize = "0.84rem";
+        status.style.fontWeight = "700";
+        status.style.color = isAvailable ? "var(--success)" : "var(--danger)";
+        status.textContent = isAvailable ? "متوفر للطلب" : "غير متوفر حالياً";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-gold";
+        btn.style.padding = "8px 14px";
+        btn.style.fontSize = "0.86rem";
+        btn.textContent = isAvailable ? "أضف للسلة" : "غير متاح";
+        btn.disabled = !isAvailable;
+
+        if (isAvailable) {
+          btn.addEventListener("click", () => {
+            if (typeof addToCart === "function") {
+              addToCart({
+                id: item.id,
+                name: item.name,
+                price: Number(item.price) || 0,
+              });
+            }
+          });
+        }
+
+        footer.appendChild(status);
+        footer.appendChild(btn);
+
+        body.appendChild(top);
+        body.appendChild(desc);
+        body.appendChild(footer);
+
+        card.appendChild(img);
+        card.appendChild(body);
+        featuredGrid.appendChild(card);
+      });
+    }
+
+    subscribeToMenu(renderFeatured);
+  </script>
+</body>
+</html>

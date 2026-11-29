@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cresto dashboard admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <style>
+    .toast-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .toast-banner.visible {
+      display: block;
+    }
+
+    .row-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price-inline-input {
+      width: 96px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .price-inline-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .item-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .row-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-shell" id="dashboardApp" style="display: none;">
+    <!-- الشريط العلوي للوحة الإدارة -->
+    <header class="admin-topbar">
+      <div>
+        <span class="badge-status badge-sync" id="connectionBadge">● جاري التحقق من المصدر</span>
+        <h1 style="font-size: 1.45rem; font-weight: 800; margin-top: 6px;">
+          إدارة منيو وأسعار نوار الذهبية
+        </h1>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <a href="../customer/menu.html" target="_blank" rel="noopener" class="btn btn-outline">
+          معاينة منيو العملاء ↗
+        </a>
+        <button type="button" class="btn btn-outline" id="seedMenuBtn">
+          استيراد 15 صنف من JSON
+        </button>
+        <button type="button" class="btn btn-danger" id="logoutBtn">
+          تسجيل الخروج
+        </button>
+      </div>
+    </header>
+
+    <div class="toast-banner" id="adminToast"></div>
+
+    <!-- مؤشرات سريعة -->
+    <section class="admin-kpis">
+      <div class="admin-kpi-card">
+        <strong id="kpiTotalItems">0</strong>
+        <span>إجمالي الأصناف</span>
+      </div>
+      <div class="admin-kpi-card">
+        <strong id="kpiAvailableItems">0</strong>
+        <span>أصناف متاحة للطلب</span>
+      </div>
+      <div class="admin-kpi-card">
+        <strong id="kpiUnavailableItems">0</strong>
+        <span>أصناف متوقفة مؤقتاً</span>
+      </div>
+      <div class="admin-kpi-card">
+        <strong id="kpiAvgPrice">0 ج.م</strong>
+        <span>متوسط السعر</span>
+      </div>
+    </section>
+
+    <!-- نموذج إضافة أو تعديل صنف -->
+    <section class="manager-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <span class="section-tag" id="formModeTag">إضافة صنف جديد</span>
+          <h2 id="formHeading" style="font-size: 1.3rem; font-weight: 800;">بيانات الصنف</h2>
+        </div>
+        <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display: none; padding: 7px 14px; font-size: 0.85rem;">
+          إلغاء التعديل
+        </button>
+      </div>
+
+      <form id="menuItemForm" class="form-grid">
+        <input type="hidden" id="editingItemId" />
+
+        <div class="form-group">
+          <label for="itemName">اسم الصنف</label>
+          <input type="text" id="itemName" class="input-dark" required placeholder="مثال: سبانيش لاتيه" />
+        </div>
+
+        <div class="form-group">
+          <label for="itemCategory">القسم</label>
+          <select id="itemCategory" class="input-dark">
+            <option value="المقبلات">المقبلات</option>
+            <option value="الأطباق الرئيسية">الأطباق الرئيسية</option>
+            <option value="القهوة والمشروبات">القهوة والمشروبات</option>
+            <option value="الحلويات">الحلويات</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="itemPrice">السعر (ج.م)</label>
+          <input type="number" id="itemPrice" class="input-dark" min="1" step="1" required placeholder="95" />
+        </div>
+
+        <div class="form-group">
+          <label for="itemAvailable">حالة التوفر</label>
+          <select id="itemAvailable" class="input-dark">
+            <option value="true">متوفر للطلب</option>
+            <option value="false">غير متوفر حالياً</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label for="itemImage">رابط الصورة (اختياري)</label>
+          <input type="url" id="itemImage" class="input-dark" placeholder="https://..." />
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label for="itemDesc">الوصف</label>
+          <textarea
+            id="itemDesc"
+            rows="2"
+            class="input-dark"
+            required
+            placeholder="وصف مختصر وواضح للصنف أو المشروب..."
+          ></textarea>
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+          <button type="submit" class="btn btn-gold" id="saveItemBtn">حفظ الصنف ومزامنته</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- قائمة التحكم بالأصناف -->
+    <section class="manager-panel">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <div>
+          <span class="section-tag">القائمة الحالية</span>
+          <h2 style="font-size: 1.3rem; font-weight: 800;">تعديل الأسعار والحالة والحذف</h2>
+        </div>
+        <input
+          type="search"
+          id="adminSearchInput"
+          class="input-dark"
+          style="max-width: 280px;"
+          placeholder="ابحث باسم الصنف أو القسم..."
+        />
+      </div>
+
+      <div class="manager-list" id="adminMenuList"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import { auth, isFirebaseConfigured } from "../shared/firebase-config.js";
+    import {
+      subscribeToMenu,
+      addMenuItem,
+      updateMenuItem,
+      deleteMenuItem,
+      seedMenuFromJson,
+      FALLBACK_IMAGE,
+    } from "../shared/menu-service.js";
+
+    const LOCAL_SESSION_KEY = "nowar_gold_local_admin_session_v1";
+    const appEl = document.getElementById("dashboardApp");
+    const toastEl = document.getElementById("adminToast");
+    const listEl = document.getElementById("adminMenuList");
+    const connBadge = document.getElementById("connectionBadge");
+
+    let allItems = [];
+    let searchFilter = "";
+    let unsubscribeMenu = null;
+
+    function showToast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add("visible");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastEl.classList.remove("visible");
+      }, 3200);
+    }
+
+    function updateKpis(items) {
+      const total = items.length;
+      const available = items.filter((i) => i.available !== false).length;
+      const unavailable = total - available;
+      const sumPrices = items.reduce((acc, i) => acc + (Number(i.price) || 0), 0);
+      const avg = total > 0 ? Math.round(sumPrices / total) : 0;
+
+      document.getElementById("kpiTotalItems").textContent = String(total);
+      document.getElementById("kpiAvailableItems").textContent = String(available);
+      document.getElementById("kpiUnavailableItems").textContent = String(unavailable);
+      document.getElementById("kpiAvgPrice").textContent = `${avg} ج.م`;
+    }
+
+    function resetForm() {
+      document.getElementById("editingItemId").value = "";
+      document.getElementById("menuItemForm").reset();
+      document.getElementById("itemAvailable").value = "true";
+      document.getElementById("formModeTag").textContent = "إضافة صنف جديد";
+      document.getElementById("formHeading").textContent = "بيانات الصنف";
+      document.getElementById("saveItemBtn").textContent = "حفظ الصنف ومزامنته";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    function startEditItem(item) {
+      document.getElementById("editingItemId").value = String(item.id);
+      document.getElementById("itemName").value = item.name || "";
+      document.getElementById("itemCategory").value = item.category || "المقبلات";
+      document.getElementById("itemPrice").value = Number(item.price) || 0;
+      document.getElementById("itemAvailable").value = String(item.available !== false);
+      document.getElementById("itemImage").value = item.image || "";
+      document.getElementById("itemDesc").value = item.description || "";
+
+      document.getElementById("formModeTag").textContent = "وضع التعديل";
+      document.getElementById("formHeading").textContent = `تعديل: ${item.name}`;
+      document.getElementById("saveItemBtn").textContent = "تحديث الصنف";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      document.getElementById("menuItemForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderAdminList() {
+      const q = searchFilter.trim().toLowerCase();
+      const filtered = allItems.filter(
+        (item) =>
+          !q ||
+          String(item.name || "").toLowerCase().includes(q) ||
+          String(item.category || "").toLowerCase().includes(q)
+      );
+
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.style.color = "var(--text-secondary)";
+        empty.style.padding = "16px 0";
+        empty.textContent = "لا توجد أصناف مطابقة للبحث.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const isAvailable = item.available !== false;
+        const row = document.createElement("div");
+        row.className = "manager-row";
+
+        const info = document.createElement("div");
+        info.className = "row-info";
+
+        const thumb = document.createElement("img");
+        thumb.className = "item-thumb";
+        thumb.src = item.image || FALLBACK_IMAGE;
+        thumb.alt = item.name;
+        thumb.loading = "lazy";
+
+        const textWrap = document.createElement("div");
+        const titleLine = document.createElement("div");
+        titleLine.style.display = "flex";
+        titleLine.style.alignItems = "center";
+        titleLine.style.gap = "8px";
+        titleLine.style.flexWrap = "wrap";
+
+        const strong = document.createElement("strong");
+        strong.textContent = item.name;
+
+        const badge = document.createElement("span");
+        badge.className = `badge-status ${isAvailable ? "badge-available" : "badge-unavailable"}`;
+        badge.textContent = isAvailable ? "متوفر" : "غير متوفر";
+
+        titleLine.appendChild(strong);
+        titleLine.appendChild(badge);
+
+        const sub = document.createElement("div");
+        sub.style.color = "var(--text-secondary)";
+        sub.style.fontSize = "0.84rem";
+        sub.textContent = `${item.category} • ${Number(item.price) || 0} ج.م`;
+
+        textWrap.appendChild(titleLine);
+        textWrap.appendChild(sub);
+
+        info.appendChild(thumb);
+        info.appendChild(textWrap);
+
+        const controls = document.createElement("div");
+        controls.className = "row-controls";
+
+        const priceInput = document.createElement("input");
+        priceInput.type = "number";
+        priceInput.min = "1";
+        priceInput.className = "price-inline-input";
+        priceInput.value = String(Number(item.price) || 0);
+        priceInput.setAttribute("aria-label", `سعر ${item.name}`);
+
+        const savePriceBtn = document.createElement("button");
+        savePriceBtn.type = "button";
+        savePriceBtn.className = "btn btn-outline";
+        savePriceBtn.style.padding = "6px 12px";
+        savePriceBtn.style.fontSize = "0.84rem";
+        savePriceBtn.textContent = "حفظ السعر";
+        savePriceBtn.addEventListener("click", async () => {
+          const nextPrice = Number(priceInput.value);
+          if (!nextPrice || nextPrice <= 0) {
+            showToast("أدخل سعراً صحيحاً أكبر من صفر.");
+            return;
+          }
+          await updateMenuItem(item.id, { price: nextPrice });
+          showToast(`تم تحديث سعر «${item.name}» إلى ${nextPrice} ج.م.`);
+        });
+
+        const toggleAvailBtn = document.createElement("button");
+        toggleAvailBtn.type = "button";
+        toggleAvailBtn.className = "btn btn-outline";
+        toggleAvailBtn.style.padding = "6px 12px";
+        toggleAvailBtn.style.fontSize = "0.84rem";
+        toggleAvailBtn.textContent = isAvailable ? "إيقاف" : "تفعيل";
+        toggleAvailBtn.addEventListener("click", async () => {
+          await updateMenuItem(item.id, { available: !isAvailable });
+          showToast(`تم تحديث حالة «${item.name}».`);
+        });
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn btn-outline";
+        editBtn.style.padding = "6px 12px";
+        editBtn.style.fontSize = "0.84rem";
+        editBtn.textContent = "تعديل";
+        editBtn.addEventListener("click", () => startEditItem(item));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.style.padding = "6px 12px";
+        delBtn.style.fontSize = "0.84rem";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", async () => {
+          if (!confirm(`هل تريد حذف «${item.name}» من المنيو؟`)) return;
+          await deleteMenuItem(item.id);
+          showToast(`تم حذف «${item.name}».`);
+        });
+
+        controls.appendChild(priceInput);
+        controls.appendChild(savePriceBtn);
+        controls.appendChild(toggleAvailBtn);
+        controls.appendChild(editBtn);
+        controls.appendChild(delBtn);
+
+        row.appendChild(info);
+        row.appendChild(controls);
+        listEl.appendChild(row);
+      });
+    }
+
+    function initDashboard() {
+      appEl.style.display = "block";
+
+      document.getElementById("menuItemForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const editingId = document.getElementById("editingItemId").value.trim();
+        const payload = {
+          name: document.getElementById("itemName").value.trim(),
+          category: document.getElementById("itemCategory").value,
+          price: Number(document.getElementById("itemPrice").value) || 0,
+          available: document.getElementById("itemAvailable").value === "true",
+          image: document.getElementById("itemImage").value.trim(),
+          description: document.getElementById("itemDesc").value.trim(),
+        };
+
+        if (editingId) {
+          await updateMenuItem(editingId, payload);
+          showToast(`تم تحديث الصنف «${payload.name}».`);
+        } else {
+          await addMenuItem(payload);
+          showToast(`تمت إضافة الصنف «${payload.name}» ومزامنته.`);
+        }
+        resetForm();
+      });
+
+      document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+      document.getElementById("adminSearchInput").addEventListener("input", (e) => {
+        searchFilter = e.target.value || "";
+        renderAdminList();
+      });
+
+      document.getElementById("seedMenuBtn").addEventListener("click", async () => {
+        const res = await seedMenuFromJson();
+        showToast(`تمت مزامنة ${res.addedCount} صنفاً جديداً من menu.json.`);
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (isFirebaseConfigured && auth) {
+          await signOut(auth);
+        }
+        sessionStorage.removeItem(LOCAL_SESSION_KEY);
+        window.location.href = "login.html";
+      });
+
+      unsubscribeMenu = subscribeToMenu((items, meta) => {
+        allItems = Array.isArray(items) ? items : [];
+        connBadge.textContent =
+          meta?.source === "firestore"
+            ? "● متصل بـ Firestore لحظياً"
+            : "● مزامنة محلية فورية (جاهز لربط Firebase)";
+        updateKpis(allItems);
+        renderAdminList();
+      });
+    }
+
+    if (isFirebaseConfigured && auth) {
+      onAuthStateChanged(auth, (user) => {
+        if (!user) {
+          window.location.href = "login.html";
+          return;
+        }
+        if (!unsubscribeMenu) initDashboard();
+      });
+    } else {
+      if (sessionStorage.getItem(LOCAL_SESSION_KEY) !== "true") {
+        window.location.href = "login.html";
+      } else {
+        initDashboard();
+      }
+    }
+  </script>
+</body>
+</html>

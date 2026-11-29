@@ -1,0 +1,41 @@
+:root {
+  /* الألوان الأساسية والخلفيات */
+  --bg-primary: #0b0b0c;
+  --bg-surface: #141417;
+  --bg-elevated: #1c1c21;
+  --bg-glass: rgba(14, 14, 17, 0.84);
+
+  /* درجات الذهبي والتمييز */
+  --gold: #d4af37;
+  --gold-light: #f0d27a;
+  --gold-dark: #9e7b20;
+  --gold-soft: rgba(212, 175, 55, 0.14);
+  --gold-glow: rgba(212, 175, 55, 0.28);
+
+  /* ألوان النصوص */
+  --text-primary: #f8f6f0;
+  --text-secondary: #b7b2a6;
+  --text-muted: #7c776c;
+
+  /* الحدود والحالات */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-gold: rgba(212, 175, 55, 0.34);
+  --danger: #e05a5a;
+  --danger-soft: rgba(224, 90, 90, 0.14);
+  --success: #48b878;
+  --success-soft: rgba(72, 184, 120, 0.14);
+  --warning: #e5a93c;
+
+  /* الخطوط */
+  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-display: "Playfair Display", "Cairo", serif;
+/* المقاسات والحواف والظلال */
+  --container-max: 1200px;
+  --admin-max: 1280px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-gold: 0 12px 32px rgba(212, 175, 55, 0.14);
+  --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.42);
+  --transition: 0.25s ease;
+}
